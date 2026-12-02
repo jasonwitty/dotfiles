@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# SketchyBar: Catppuccin Frappé floating pills, matching the Waybar setup on the Linux
+# machines (launcher + workspaces left, clock centre, system stats right) and AeroSpace's
+# 20 px gaps. Bash only. Fonts: Hack Nerd Font (Brewfile).
+
+CONFIG_DIR="${CONFIG_DIR:-$HOME/.config/sketchybar}"
+PLUGINS="$CONFIG_DIR/plugins"
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+FONT="Hack Nerd Font"
+
+# --- Bar: transparent strip; every item draws its own pill --------------------------------
+sketchybar --bar \
+    position=top \
+    height=34 \
+    y_offset=8 \
+    margin=20 \
+    padding_left=0 \
+    padding_right=0 \
+    color="$TRANSPARENT" \
+    shadow=off \
+    topmost=window \
+    sticky=on \
+    display=all
+
+sketchybar --default \
+    updates=when_shown \
+    icon.font="$FONT:Bold:15.0" \
+    icon.color="$TEXT" \
+    icon.padding_left=10 \
+    icon.padding_right=4 \
+    label.font="$FONT:Bold:13.0" \
+    label.color="$TEXT" \
+    label.padding_left=4 \
+    label.padding_right=10 \
+    background.color="$PILL" \
+    background.corner_radius=10 \
+    background.height=30 \
+    background.border_width=1 \
+    background.border_color="$PILL_BORDER" \
+    padding_left=4 \
+    padding_right=4
+
+# --- Left: AeroSpace workspaces (shown when occupied or focused) ---------------------------
+sketchybar --add event aerospace_workspace_change
+for ws in 1 2 3 4 5 6 7 8 9 10; do
+    sketchybar --add item "ws.$ws" left \
+        --set "ws.$ws" \
+            drawing=off \
+            icon="$ws" \
+            icon.font="$FONT:Bold:13.0" \
+            icon.padding_left=10 \
+            icon.padding_right=4 \
+            label.font="$FONT:Regular:14.0" \
+            label.padding_right=10 \
+            label.color="$SUBTEXT0" \
+            click_script="aerospace workspace $ws"
+done
+sketchybar --add item ws.updater left \
+    --set ws.updater \
+        drawing=off \
+        updates=on \
+        script="$PLUGINS/aerospace.sh" \
+    --subscribe ws.updater aerospace_workspace_change front_app_switched space_windows_change display_change system_woke
+
+# --- Left: focused app ---------------------------------------------------------------------
+sketchybar --add item front_app left \
+    --set front_app \
+        icon.color="$MAUVE" \
+        background.drawing=off \
+        label.color="$SUBTEXT0" \
+        script="$PLUGINS/front_app.sh" \
+    --subscribe front_app front_app_switched
+
+# --- Right edge: clock (Waybar: "%I:%M %p"). Not centred: the MacBook notch hides the centre. ---
+sketchybar --add item clock right \
+    --set clock \
+        icon="$ICON_CLOCK" \
+        icon.color="$PEACH" \
+        update_freq=10 \
+        script="$PLUGINS/clock.sh" \
+        click_script="open -a Calendar" \
+    --subscribe clock system_woke
+
+# --- Right (added right-to-left): battery, volume, network, coffee, memory, cpu --------------------
+sketchybar --add item battery right \
+    --set battery \
+        update_freq=120 \
+        script="$PLUGINS/battery.sh" \
+    --subscribe battery power_source_change system_woke
+
+sketchybar --add item volume right \
+    --set volume \
+        icon.color="$PINK" \
+        script="$PLUGINS/volume.sh" \
+        click_script="open 'x-apple.systempreferences:com.apple.Sound-Settings.extension'" \
+    --subscribe volume volume_change
+
+sketchybar --add item network right \
+    --set network \
+        icon.color="$TEAL" \
+        icon.padding_right=10 \
+        label.drawing=off \
+        update_freq=30 \
+        script="$PLUGINS/network.sh" \
+    --subscribe network wifi_change system_woke
+
+sketchybar --add item caffeinate right \
+    --set caffeinate \
+        icon.font="$FONT:Bold:17.0" \
+        icon.padding_left=10 \
+        icon.padding_right=10 \
+        label.drawing=off \
+        update_freq=30 \
+        script="$PLUGINS/caffeinate.sh" \
+    --subscribe caffeinate mouse.clicked system_woke
+
+sketchybar --add item memory right \
+    --set memory \
+        icon="$ICON_MEM" \
+        icon.color="$YELLOW" \
+        update_freq=15 \
+        script="$PLUGINS/memory.sh" \
+        click_script="open -a 'Activity Monitor'"
+
+sketchybar --add item cpu right \
+    --set cpu \
+        icon="$ICON_CPU" \
+        icon.color="$GREEN" \
+        update_freq=5 \
+        script="$PLUGINS/cpu.sh" \
+        click_script="open -a 'Activity Monitor'"
+
+sketchybar --update

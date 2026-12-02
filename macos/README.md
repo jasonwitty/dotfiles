@@ -14,6 +14,7 @@ with Option standing in for Super.
 | Path | Linked to | What it is |
 | --- | --- | --- |
 | `aerospace/aerospace.toml` | `~/.config/aerospace/aerospace.toml` | Tiling, gaps, 10 workspaces, key bindings |
+| `sketchybar/` | `~/.config/sketchybar` | Top bar: workspaces, front app, CPU, memory, caffeinate toggle, network, volume, battery, clock |
 | `ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` | Terminal: fish, no title bar, Frappé palette |
 | `fish/config.fish` | `~/.config/fish/config.fish` | Shell config (macOS variant of `../fish/config.fish`) |
 | `tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | Self-contained tmux theme and keys, no plugin manager |
@@ -57,6 +58,7 @@ These are shared with the Linux setup and linked from the repo root:
    mkdir -p ~/.config/{aerospace,ghostty,tmux} ~/.config/fish/{conf.d,functions,themes}
 
    ln -sfn $D/macos/aerospace/aerospace.toml ~/.config/aerospace/aerospace.toml
+   ln -sfn $D/macos/sketchybar               ~/.config/sketchybar
    ln -sfn $D/macos/ghostty/config.ghostty   ~/.config/ghostty/config.ghostty
    ln -sfn $D/macos/fish/config.fish         ~/.config/fish/config.fish
    ln -sfn $D/macos/tmux/tmux.conf           ~/.config/tmux/tmux.conf
@@ -72,7 +74,10 @@ These are shared with the Linux setup and linked from the repo root:
 
 5. Open AeroSpace once and grant it Accessibility access when macOS asks
    (System Settings → Privacy & Security → Accessibility). It starts at login
-   after that and launches the window borders itself.
+   after that and launches the window borders and SketchyBar itself.
+
+   Then set System Settings → Menu Bar → "Automatically hide and show the menu
+   bar" to **Always**, so SketchyBar has the top of the screen.
 
 6. Open Ghostty. It starts fish directly from `/opt/homebrew/bin/fish`, so the
    login shell can stay as zsh.
@@ -81,6 +86,14 @@ Notes:
 
 - AeroSpace does not watch its config. After editing it, press
   Option+Shift+R (or run `aerospace reload-config`).
+- SketchyBar needs Hack Nerd Font visible to your own user. If Homebrew runs as
+  a different admin user, the cask lands in that user's `~/Library/Fonts`;
+  copy the `HackNerdFont*.ttf` files into yours. Reload with
+  `sketchybar --reload`.
+- AeroSpace's `outer.top` is 21, not 54: macOS still reserves about 33 pt for
+  the hidden menu bar. If windows ever slide under SketchyBar, set it to 54.
+- The clock sits at the right, not the centre, because the MacBook notch hides
+  the middle of the bar.
 - The Ghostty config assumes Apple Silicon Homebrew (`/opt/homebrew`). On an
   Intel Mac change `command` to `/usr/local/bin/fish`.
 - Many aliases in `config.fish` are Arch leftovers (`pacman`, `reflector`,

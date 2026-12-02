@@ -10,6 +10,13 @@ auto-reload-config = false
 # Does nothing until it is installed.
 after-startup-command = [
     'exec-and-forget /opt/homebrew/bin/borders active_color=0xffc6d0f5 inactive_color=0xff8caaee width=3.0',
+    'exec-and-forget /opt/homebrew/bin/sketchybar',
+]
+
+# Tell SketchyBar (macos/sketchybar) which workspace is focused, so it can redraw its pills.
+exec-on-workspace-change = [
+    '/bin/bash', '-c',
+    '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE',
 ]
 
 # Closest match to Hyprland's dwindle layout: tiles, nested splits alternate direction
@@ -32,7 +39,7 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
     inner.vertical   = 10
     outer.left       = 20
     outer.bottom     = 20
-    outer.top        = 20
+    outer.top        = 21   # macOS still reserves ~33 pt for the hidden menu bar; 33 + 21 = 54 = 8 offset + 34 bar + 12
     outer.right      = 20
 
 [mode.main.binding]

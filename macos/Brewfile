@@ -1,10 +1,11 @@
 # macOS packages for this setup. Install with: brew bundle --file macos/Brewfile
 tap "nikitabobko/tap"        # AeroSpace
-tap "felixkratz/formulae"    # JankyBorders
+tap "felixkratz/formulae"    # JankyBorders, SketchyBar
 
-# Window manager, borders, terminal
+# Window manager, borders, bar, terminal
 cask "aerospace"
 brew "borders"
+brew "sketchybar"   # top bar (macos/sketchybar)
 cask "ghostty"
 cask "font-hack-nerd-font"
 
