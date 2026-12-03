@@ -90,12 +90,41 @@ sketchybar --add item battery right \
         script="$PLUGINS/battery.sh" \
     --subscribe battery power_source_change system_woke
 
+# Volume: left click opens the popup (slider, mute, outputs), right click mutes, scroll is ±5.
+# Outputs need SwitchAudioSource (brew switchaudio-osx). plugins/volume_click.sh does the work.
 sketchybar --add item volume right \
     --set volume \
         icon.color="$PINK" \
         script="$PLUGINS/volume.sh" \
-        click_script="open 'x-apple.systempreferences:com.apple.Sound-Settings.extension'" \
-    --subscribe volume volume_change
+        popup.align=right \
+        popup.y_offset=6 \
+        popup.background.color="$BASE" \
+        popup.background.corner_radius=10 \
+        popup.background.border_width=1 \
+        popup.background.border_color="$PILL_BORDER" \
+    --subscribe volume volume_change mouse.clicked mouse.scrolled mouse.exited.global \
+    \
+    --add slider volume.slider popup.volume 180 \
+    --set volume.slider \
+        background.drawing=off \
+        icon.drawing=off label.drawing=off \
+        padding_left=10 padding_right=10 \
+        slider.highlight_color="$PINK" \
+        slider.background.height=6 \
+        slider.background.corner_radius=3 \
+        slider.background.color="$SURFACE1" \
+        slider.knob="󰀚" \
+        slider.knob.color="$TEXT" \
+        script="$PLUGINS/volume_click.sh" \
+    --subscribe volume.slider mouse.clicked \
+    \
+    --add item volume.mute popup.volume \
+    --set volume.mute \
+        background.drawing=off \
+        icon="$ICON_VOL_MUTE" icon.color="$PINK" \
+        label="Mute" \
+        script="$PLUGINS/volume_click.sh" \
+    --subscribe volume.mute mouse.clicked
 
 sketchybar --add item network right \
     --set network \
