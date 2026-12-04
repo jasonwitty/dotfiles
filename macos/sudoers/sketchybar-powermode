@@ -1,5 +1,5 @@
 # Lets SketchyBar's battery popup switch the energy mode (plugins/battery_click.sh) without a
-# password: exactly these three commands, nothing else. Install once, as the admin user:
-#   su morpheus -c 'f=/Users/wittyja/dotfiles/macos/sudoers/sketchybar-powermode; sudo visudo -cf "$f" && sudo install -m 0440 -o root -g wheel "$f" /etc/sudoers.d/'
-# powermode: 0 Automatic, 1 Low Power, 2 High Power.
-wittyja ALL=(root) NOPASSWD: /usr/bin/pmset -a powermode 0, /usr/bin/pmset -a powermode 1, /usr/bin/pmset -a powermode 2
+# password: exactly these three commands, nothing else. A template: install.sh swaps __USER__
+# for your login name (sudoers can't read environment variables) and installs it to
+# /etc/sudoers.d/. powermode: 0 Automatic, 1 Low Power, 2 High Power.
+__USER__ ALL=(root) NOPASSWD: /usr/bin/pmset -a powermode 0, /usr/bin/pmset -a powermode 1, /usr/bin/pmset -a powermode 2
