@@ -17,10 +17,25 @@ if nc -z 127.0.0.1 "$AGENT_PORT" 2>/dev/null; then
 else
     cmd=("$SOCKTOP" --demo)
 fi
-# Centred on the screen in use. 120x36 cells comes out about 980x620 pt at the usual font.
-COLS=120; ROWS=36; W=980; H=620
+# Centred on the screen in use. 120x36 cells comes out at 988x636 pt at the usual font.
+COLS=120; ROWS=36; W=988; H=636
 read -r sw sh < <(osascript -l JavaScript -e 'ObjC.import("AppKit"); var f = $.NSScreen.mainScreen.frame; f.size.width + " " + f.size.height')
 open -na Ghostty.app --args --title="$TITLE" --window-width=$COLS --window-height=$ROWS \
     --window-position-x=$(( (${sw:-2560} - W) / 2 )) --window-position-y=$(( (${sh:-1440} - H) / 2 )) \
     --background-opacity=1 --window-save-state=never --confirm-close-surface=false \
     -e "${cmd[@]}"
+
+# AeroSpace sometimes sees the window before Ghostty has set its title, so the float rule
+# misses it: it gets tiled (huge), or tiled then floated (stuck at the tile's top-left). Wait
+# for the window, then float it and put it in place ourselves.
+x=$(( (${sw:-2560} - W) / 2 )); y=$(( (${sh:-1440} - H) / 2 ))
+for _ in $(seq 1 40); do
+    id=$(aerospace list-windows --all --format '%{window-id}|%{app-bundle-id}|%{window-title}' 2>/dev/null |
+         awk -F'|' -v t="$TITLE" '$2 == "com.mitchellh.ghostty" && $3 == t { print $1; exit }')
+    [ -n "$id" ] && break
+    sleep 0.1
+done
+[ -n "$id" ] || exit 0
+aerospace layout floating --window-id "$id" 2>/dev/null
+pid=$(pgrep -n -f "Ghostty.app/Contents/MacOS/ghostty --title=$TITLE( |\$)")
+osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to set {position, size} of window 1 to {{$x, $y}, {$W, $H}}" >/dev/null 2>&1
