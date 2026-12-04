@@ -5,10 +5,19 @@
 SOCKTOP="$HOME/.cargo/bin/socktop"
 AGENT_PORT=3231
 TITLE=socktop
+# Debug: SOCKTOP_DEBUG=1 (e.g. in sketchybarrc's environment) logs each step to LOG.
+LOG=/dev/null
+dbg() { :; }
+if [ -n "${SOCKTOP_DEBUG:-}" ]; then
+    LOG="$HOME/Library/Logs/sb-socktop.log"
+    dbg() { echo "$(perl -MTime::HiRes=time -MPOSIX=strftime -e 'my $t = time; printf "%s.%03d", strftime("%T", localtime $t), ($t - int $t) * 1000') [$$] $*" >> "$LOG"; }
+    dbg "start SENDER=${SENDER:-} NAME=${NAME:-} popups: vol=$(sketchybar --query volume | jq -r .popup.drawing) bat=$(sketchybar --query battery | jq -r .popup.drawing) clk=$(sketchybar --query clock | jq -r .popup.drawing)"
+fi
 
 # Already open: close it. Each socktop window is its own Ghostty process (open -na) started
 # with --title=socktop, so stop that process (aerospace close does not close Ghostty windows).
 if pkill -f "Ghostty.app/Contents/MacOS/ghostty --title=$TITLE( |\$)"; then
+    dbg "closed existing"
     exit 0
 fi
 
@@ -35,7 +44,8 @@ for _ in $(seq 1 40); do
     [ -n "$id" ] && break
     sleep 0.1
 done
+[ -n "${SOCKTOP_DEBUG:-}" ] && dbg "screen=${sw}x${sh} id=${id:-none} layout=$(aerospace list-windows --all --format '%{window-id}|%{window-layout}' | awk -F'|' -v i="$id" '$1 == i { print $2 }')"
 [ -n "$id" ] || exit 0
 aerospace layout floating --window-id "$id" 2>/dev/null
 pid=$(pgrep -n -f "Ghostty.app/Contents/MacOS/ghostty --title=$TITLE( |\$)")
-osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to set {position, size} of window 1 to {{$x, $y}, {$W, $H}}" >/dev/null 2>&1
+osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to set {position, size} of window 1 to {{$x, $y}, {$W, $H}}" >>"$LOG" 2>&1; dbg "positioned rc=$? pid=$pid at $x,$y"
