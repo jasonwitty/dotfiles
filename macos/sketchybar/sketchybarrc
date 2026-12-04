@@ -80,15 +80,37 @@ sketchybar --add item clock right \
         icon.color="$PEACH" \
         update_freq=10 \
         script="$PLUGINS/clock.sh" \
-        click_script="open -a Calendar" \
-    --subscribe clock system_woke
+        popup.align=right \
+        popup.height=28 \
+        popup.y_offset=6 \
+        popup.background.color="$BASE" \
+        popup.background.corner_radius=10 \
+        popup.background.border_width=1 \
+        popup.background.border_color="$PILL_BORDER" \
+    --subscribe clock system_woke mouse.clicked mouse.exited.global
+
+# Next meeting (Outlook account in Internet Accounts -> macOS calendar store), left of the
+# clock; hidden when nothing starts within 3 hours. Click joins. Needs helpers/build.sh.
+sketchybar --add item meeting right \
+    --set meeting \
+        drawing=off \
+        update_freq=60 \
+        script="$PLUGINS/meeting.sh" \
+    --subscribe meeting system_woke mouse.clicked
 
 # --- Right (added right-to-left): battery, volume, network, coffee, memory, cpu --------------------
 sketchybar --add item battery right \
     --set battery \
         update_freq=120 \
         script="$PLUGINS/battery.sh" \
-    --subscribe battery power_source_change system_woke
+        popup.align=right \
+        popup.height=28 \
+        popup.y_offset=6 \
+        popup.background.color="$BASE" \
+        popup.background.corner_radius=10 \
+        popup.background.border_width=1 \
+        popup.background.border_color="$PILL_BORDER" \
+    --subscribe battery power_source_change system_woke mouse.clicked mouse.exited.global
 
 # Volume: left click opens the popup (slider, mute, outputs), right click mutes, scroll is ±5.
 # Outputs need SwitchAudioSource (brew switchaudio-osx). plugins/volume_click.sh does the work.
