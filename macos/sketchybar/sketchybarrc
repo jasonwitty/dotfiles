@@ -173,7 +173,7 @@ sketchybar --add item memory right \
         icon.color="$YELLOW" \
         update_freq=15 \
         script="$PLUGINS/memory.sh" \
-        click_script="open -a 'Activity Monitor'"
+        click_script="$PLUGINS/socktop.sh"
 
 sketchybar --add item cpu right \
     --set cpu \
@@ -181,6 +181,6 @@ sketchybar --add item cpu right \
         icon.color="$GREEN" \
         update_freq=5 \
         script="$PLUGINS/cpu.sh" \
-        click_script="open -a 'Activity Monitor'"
+        click_script="$PLUGINS/socktop.sh"
 
 sketchybar --update

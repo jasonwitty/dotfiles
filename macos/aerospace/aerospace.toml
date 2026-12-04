@@ -124,3 +124,10 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
     alt-shift-8 = 'move-node-to-workspace 8'
     alt-shift-9 = 'move-node-to-workspace 9'
     alt-shift-0 = 'move-node-to-workspace 10'
+
+# socktop from SketchyBar's CPU / memory items (sketchybar/plugins/socktop.sh): a small
+# floating Ghostty window, recognised by the title the launcher gives it.
+[[on-window-detected]]
+    if.app-id = 'com.mitchellh.ghostty'
+    if.window-title-regex-substring = '^socktop$'
+    run = 'layout floating'
