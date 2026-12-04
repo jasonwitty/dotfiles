@@ -5,7 +5,8 @@
 SOCKTOP="$HOME/.cargo/bin/socktop"
 AGENT_PORT=3231
 TITLE=socktop
-# Debug: SOCKTOP_DEBUG=1 (e.g. in sketchybarrc's environment) logs each step to LOG.
+# Debug: logs each step to LOG when SOCKTOP_DEBUG is set, e.g. in sketchybarrc:
+#   click_script="SOCKTOP_DEBUG=1 $PLUGINS/socktop.sh"
 LOG=/dev/null
 dbg() { :; }
 if [ -n "${SOCKTOP_DEBUG:-}" ]; then
